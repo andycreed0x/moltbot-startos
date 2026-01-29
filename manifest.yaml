@@ -1,0 +1,133 @@
+# Moltbot for StartOS
+# Personal AI Assistant - self-hosted on your Start9 server
+
+id: moltbot
+title: "Moltbot"
+version: 2026.1.29
+release-notes: |
+  Initial release for StartOS
+  - Personal AI assistant with multi-channel support
+  - Web UI for control and configuration
+  - WebChat interface
+  - Support for Telegram, WhatsApp, Discord, Slack, Signal, and more
+  - Skills system for extensibility
+license: MIT
+wrapper-repo: "https://github.com/andycreed0x/moltbot-startos"
+upstream-repo: "https://github.com/moltbot/moltbot"
+support-site: "https://discord.gg/clawd"
+marketing-site: "https://molt.bot"
+build: ["make"]
+
+description:
+  short: "Personal AI Assistant - Your own AI, self-hosted"
+  long: |
+    Moltbot is a personal AI assistant you run on your own devices.
+    It answers you on the channels you already use (WhatsApp, Telegram, 
+    Slack, Discord, Google Chat, Signal, and more).
+    
+    Features:
+    - Multi-channel inbox (connect your messaging apps)
+    - Web UI for control and monitoring
+    - WebChat interface for direct interaction
+    - Skills system for extensibility
+    - Voice support (with ElevenLabs)
+    - Browser automation
+    - Cron jobs and webhooks
+    
+    The Gateway is the control plane — the product is the assistant.
+
+assets:
+  license: LICENSE
+  icon: icon.png
+  instructions: instructions.md
+
+main:
+  type: docker
+  image: main
+  entrypoint: docker_entrypoint.sh
+  args: []
+  mounts:
+    main: /root/data
+  gpu-acceleration: false
+
+hardware-requirements:
+  arch:
+    - x86_64
+    - aarch64
+
+health-checks:
+  web-ui:
+    name: Web Interface
+    success-message: Moltbot Gateway is accessible
+    type: script
+
+config:
+  get:
+    type: script
+  set:
+    type: script
+
+properties:
+  type: script
+
+volumes:
+  main:
+    type: data
+
+interfaces:
+  main:
+    name: Control UI
+    description: Moltbot Gateway web interface for control and WebChat
+    tor-config:
+      port-mapping:
+        80: "18789"
+    lan-config:
+      443:
+        ssl: true
+        internal: 18789
+    ui: true
+    protocols:
+      - tcp
+      - http
+
+dependencies: {}
+
+backup:
+  create:
+    type: docker
+    image: compat
+    system: true
+    entrypoint: compat
+    args:
+      - duplicity
+      - create
+      - /mnt/backup
+      - /root/data
+    mounts:
+      BACKUP: /mnt/backup
+      main: /root/data
+    io-format: yaml
+  restore:
+    type: docker
+    image: compat
+    system: true
+    entrypoint: compat
+    args:
+      - duplicity
+      - restore
+      - /mnt/backup
+      - /root/data
+    mounts:
+      BACKUP: /mnt/backup
+      main: /root/data
+    io-format: yaml
+
+migrations:
+  from:
+    "*":
+      type: script
+      args: ["from"]
+  to:
+    "*":
+      type: script
+      args: ["to"]

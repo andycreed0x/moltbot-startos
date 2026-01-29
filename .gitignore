@@ -1,0 +1,17 @@
+# Build artifacts
+docker-images/
+*.s9pk
+scripts/*.js
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
